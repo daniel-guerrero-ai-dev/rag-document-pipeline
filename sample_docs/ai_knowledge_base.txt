@@ -1,0 +1,53 @@
+ARTIFICIAL INTELLIGENCE FUNDAMENTALS
+=====================================
+
+WHAT IS RAG (RETRIEVAL-AUGMENTED GENERATION)?
+RAG is an AI architecture that combines vector search with large language models. Instead of relying solely on what the LLM learned during training, RAG retrieves relevant documents from a knowledge base at query time and provides them as context to the model. This grounds the model's responses in real, up-to-date information and reduces hallucinations.
+
+The three stages of RAG are:
+1. Ingestion: documents are split into chunks, converted to embeddings (numerical vectors), and stored in a vector database.
+2. Retrieval: when a question arrives, it is embedded using the same model, and the nearest vectors (most semantically similar chunks) are fetched.
+3. Generation: the retrieved chunks and the question are sent to the LLM, which produces a grounded answer.
+
+WHAT ARE EMBEDDINGS?
+Embeddings are numerical representations of text in a high-dimensional space where semantically similar texts are positioned closer together. A sentence like "I love dogs" and "I adore puppies" will have embeddings that are near each other in vector space, even though they share no exact words. Embedding models like sentence-transformers convert arbitrary text into fixed-length vectors (e.g., 384 or 1536 dimensions).
+
+WHAT IS A VECTOR DATABASE?
+A vector database is a storage system optimized for similarity search over embedding vectors. Instead of exact keyword matches, it finds the most semantically similar stored vectors to a query vector. Popular options include ChromaDB, Pinecone, Weaviate, and pgvector (PostgreSQL extension). ChromaDB is open-source and runs locally, making it ideal for prototyping.
+
+WHAT IS CHUNKING?
+Chunking is the process of splitting long documents into smaller pieces before embedding. LLMs have context length limits, so chunking ensures each piece fits within that limit. Chunk size (e.g., 500 characters) and overlap (e.g., 50 characters shared between consecutive chunks) are key hyperparameters that affect retrieval quality. Smaller chunks yield more precise retrieval; larger chunks provide more context per result.
+
+LARGE LANGUAGE MODELS (LLMs)
+LLMs are neural networks trained on massive text corpora to predict and generate human-like text. They learn grammar, facts, reasoning, and style from billions of examples. During inference (when you ask a question), they do not look anything up — they generate responses from compressed statistical patterns. This is why grounding them with retrieved context (RAG) is critical for factual accuracy.
+
+Claude is Anthropic's family of LLMs. The Haiku variant is optimized for speed and cost efficiency, making it ideal for high-throughput RAG pipelines where the model needs to process many retrieved chunks quickly.
+
+FASTAPI
+FastAPI is a modern Python web framework for building APIs. It is based on Python type hints and generates automatic OpenAPI documentation. When you run uvicorn api:app --reload, FastAPI starts a local HTTP server. The --reload flag restarts the server automatically when you change a file, which is useful during development.
+
+Key concepts in FastAPI:
+- Routes are decorated functions: @app.get("/path") or @app.post("/path")
+- Request bodies are defined with Pydantic models (classes that inherit from BaseModel)
+- Path parameters go inside the decorator: @app.get("/items/{item_id}")
+- File uploads use UploadFile from fastapi
+
+WHAT IS COSINE SIMILARITY?
+Cosine similarity measures the angle between two vectors, producing a score between -1 and 1. A score of 1 means the vectors point in the exact same direction (identical meaning). ChromaDB uses cosine similarity internally when you query a collection. You do not need to implement it manually — the database handles all similarity computations.
+
+MULTI-TENANT RAG ARCHITECTURE
+In a production RAG system serving multiple clients, each tenant's documents should be isolated. Two common approaches:
+1. Separate collections per tenant in the same ChromaDB instance.
+2. A shared global knowledge base (e.g., product documentation) combined with a tenant-specific collection. Each query searches both and merges results, ranked by similarity score. This avoids duplicating shared content across every tenant.
+
+PYTHON ENVIRONMENT MANAGEMENT
+When building Python projects, it is best practice to use a virtual environment to isolate dependencies. Commands:
+    python -m venv venv          # create a virtual environment
+    venv\Scripts\activate        # activate on Windows
+    pip install -r requirements.txt  # install dependencies
+    pip freeze > requirements.txt    # save current packages to file
+
+Environment variables (API keys, database URLs) should never be hardcoded. Store them in a .env file and read them with python-dotenv: os.environ.get("VARIABLE_NAME").
+
+WHAT IS SEMANTIC SEARCH?
+Semantic search finds documents based on meaning rather than exact keyword matches. If a user asks "How do I make pasta?" and a document says "Steps to prepare spaghetti carbonara", semantic search finds that document even though "pasta" is not mentioned. This is the core advantage of embedding-based retrieval over traditional full-text search (BM25, LIKE queries).
